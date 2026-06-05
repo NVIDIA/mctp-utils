@@ -1378,7 +1378,11 @@ class GetMeasurementsHandler(Handler):
             help="parse/format result",
         )
         parser.add_argument(
-            "--index", "-i", default=0, help="the index of get measurement"
+            "--index",
+            "-i",
+            type=lambda x: int(x, 0),
+            default=0,
+            help="the index of get measurement",
         )
         parser.add_argument(
             "--slot",
@@ -1679,7 +1683,11 @@ class RunToGetMeasurementsHandler(Handler):
 
         # Add measurement-specific arguments
         parser.add_argument(
-            "--index", "-i", default=255, help="the index of get measurement"
+            "--index",
+            "-i",
+            type=lambda x: int(x, 0),
+            default=255,
+            help="the index of get measurement",
         )
         parser.add_argument(
             "--no_signature",
