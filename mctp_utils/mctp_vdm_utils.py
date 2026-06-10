@@ -50,6 +50,7 @@ class VdmCmd:
     EraseDbgToken = 0x0C
     QueryDbgTokenStatus = 0x0F
     DownloadCoverage = 0x86
+    FanControl = 0x87
 
 
 class Formatter:
@@ -1292,6 +1293,117 @@ class DownloadCoverageHandler(Handler):
         return "Done"
 
 
+class FanControlHandler(Handler):
+    # Fan-control VDM (0x87) operations.
+    OP_GET_PWM = 0x01
+    OP_SET_PWM = 0x02
+    OP_GET_TACH = 0x03  # phase 2
+    OP_GET_MODE = 0x04  # phase 2
+    OP_SET_MODE = 0x05  # phase 2
+
+    class FanControl(MctpVdmCmd):
+        def _req(self, **args) -> tuple[int, int, list[int]]:
+            return VdmCmd.FanControl, 0x01, args["payload"]
+
+    def add_parser(self, parent_parser) -> None:
+        parser = parent_parser.add_parser(
+            "fan_control", help="fan PWM / tach / mode control (VDM 0x87)"
+        )
+        ops = parser.add_subparsers(dest="fan_op", required=True)
+
+        def add_index(p):
+            p.add_argument(
+                "--index",
+                "-i",
+                type=lambda x: int(x, 0),
+                required=True,
+                help="fan index (0-based), or 0xFF for all (default)",
+            )
+
+        add_index(ops.add_parser("get_pwm", help="read fan PWM duty"))
+
+        p = ops.add_parser("set_pwm", help="set fan PWM duty 0-100")
+        add_index(p)
+        p.add_argument(
+            "--pwm", "-p", type=int, required=True, help="PWM duty 0-100 (percent)"
+        )
+
+        add_index(ops.add_parser("get_tach", help="read fan tach RPM (phase 2)"))
+
+        ops.add_parser("get_mode", help="read fan control mode (phase 2)")
+
+        p = ops.add_parser("set_mode", help="set fan control mode (phase 2)")
+        p.add_argument(
+            "--mode",
+            "-m",
+            type=lambda x: int(x, 0),
+            required=True,
+            help="fan control mode",
+        )
+
+    def handle(self, client: SocketClient, args) -> str:
+        op = args.fan_op
+        if op == "get_pwm":
+            print(f"Get Fan PWM: index={args.index:#x}")
+            result = self.FanControl(client).execute(
+                payload=[self.OP_GET_PWM, args.index]
+            )
+            return self._format_count_bytes(result, "PWM", "%")
+        if op == "set_pwm":
+            print(f"Set Fan PWM: index={args.index:#x} pwm={args.pwm}%")
+            # completion code only (CcError raised on failure, e.g. pwm > 100)
+            result = self.FanControl(client).execute(
+                payload=[self.OP_SET_PWM, args.index, args.pwm]
+            )
+            return MctpCmd.to_hex_str(result) + "\nDone"
+        if op == "get_tach":
+            print(f"Get Fan Tach: index={args.index:#x}")
+            result = self.FanControl(client).execute(
+                payload=[self.OP_GET_TACH, args.index]
+            )
+            return self._format_tach(result)
+        if op == "get_mode":
+            print("Get Fan Mode")
+            result = self.FanControl(client).execute(payload=[self.OP_GET_MODE])
+            result_str = MctpCmd.to_hex_str(result)
+            if result:
+                result_str += "\n--------------------------------------------------"
+                result_str += f"\nmode = {result[0]}"
+            return result_str
+        if op == "set_mode":
+            print(f"Set Fan Mode: mode={args.mode}")
+            result = self.FanControl(client).execute(
+                payload=[self.OP_SET_MODE, args.mode]
+            )
+            return MctpCmd.to_hex_str(result) + "\nDone"
+        return "unknown fan_control operation"
+
+    @staticmethod
+    def _format_count_bytes(result, label, unit) -> str:
+        # response payload: [count, val0, val1, ...] (one byte each)
+        result_str = MctpCmd.to_hex_str(result)
+        if result:
+            count = result[0]
+            result_str += "\n--------------------------------------------------"
+            for i in range(count):
+                result_str += f"\n{label}[{i}] = {result[1 + i]}{unit}"
+        return result_str
+
+    @staticmethod
+    def _format_tach(result) -> str:
+        # response payload: [count, rpm0_hi, rpm0_lo, ...] (16-bit big-endian per fan; phase 2)
+        result_str = MctpCmd.to_hex_str(result)
+        if result:
+            count = result[0]
+            result_str += "\n--------------------------------------------------"
+            for i in range(count):
+                rpm = int.from_bytes(
+                    bytes(result[1 + i * 2 : 3 + i * 2]), byteorder="big"
+                )
+                result_str += f"\nTACH[{i}] = {rpm} RPM"
+        return result_str
+
+
 HANDLER_DICT = {
     "raw_command": RawCommandHandler(),
     "get_version": GetVersionHandler(),
@@ -1301,6 +1413,7 @@ HANDLER_DICT = {
     "read_gpio": ReadGpioHandler(),
     "read_gpio_v2": ReadGpioV2Handler(),
     "write_gpio": WriteGpioHandler(),
+    "fan_control": FanControlHandler(),
     "download_log": DownloadLogHandler(),
     "read_devik_csr": ReadDevIkCsrHandler(),
     "program_cert": ProgramCertHandler(),
