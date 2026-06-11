@@ -1293,8 +1293,8 @@ class DownloadCoverageHandler(Handler):
         return "Done"
 
 
-class FanControlHandler(Handler):
-    # Fan-control VDM (0x87) operations.
+class FanControlV2Handler(Handler):
+    # Fan Control V2 VDM (0x87) operations.
     OP_GET_PWM = 0x01
     OP_SET_PWM = 0x02
     OP_GET_TACH = 0x03  # phase 2
@@ -1303,18 +1303,17 @@ class FanControlHandler(Handler):
 
     class FanControl(MctpVdmCmd):
         def _req(self, **args) -> tuple[int, int, list[int]]:
-            return VdmCmd.FanControl, 0x01, args["payload"]
+            return VdmCmd.FanControl, 0x02, args["payload"]
 
     def add_parser(self, parent_parser) -> None:
         parser = parent_parser.add_parser(
-            "fan_control", help="fan PWM / tach / mode control (VDM 0x87)"
+            "fan_control_v2", help="fan PWM / tach / mode control (VDM 0x87)"
         )
         ops = parser.add_subparsers(dest="fan_op", required=True)
 
         def add_index(p):
             p.add_argument(
                 "--index",
-                "-i",
                 type=lambda x: int(x, 0),
                 required=True,
                 help="fan index (0-based), or 0xFF for all (default)",
@@ -1325,7 +1324,7 @@ class FanControlHandler(Handler):
         p = ops.add_parser("set_pwm", help="set fan PWM duty 0-100")
         add_index(p)
         p.add_argument(
-            "--pwm", "-p", type=int, required=True, help="PWM duty 0-100 (percent)"
+            "--pwm", type=int, required=True, help="PWM duty 0-100 (percent)"
         )
 
         add_index(ops.add_parser("get_tach", help="read fan tach RPM (phase 2)"))
@@ -1335,7 +1334,6 @@ class FanControlHandler(Handler):
         p = ops.add_parser("set_mode", help="set fan control mode (phase 2)")
         p.add_argument(
             "--mode",
-            "-m",
             type=lambda x: int(x, 0),
             required=True,
             help="fan control mode",
@@ -1413,7 +1411,7 @@ HANDLER_DICT = {
     "read_gpio": ReadGpioHandler(),
     "read_gpio_v2": ReadGpioV2Handler(),
     "write_gpio": WriteGpioHandler(),
-    "fan_control": FanControlHandler(),
+    "fan_control_v2": FanControlV2Handler(),
     "download_log": DownloadLogHandler(),
     "read_devik_csr": ReadDevIkCsrHandler(),
     "program_cert": ProgramCertHandler(),
