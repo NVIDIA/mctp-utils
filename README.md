@@ -7,6 +7,7 @@
   - [Run via uv](#run-via-uv)
   - [Direct file invocation](#direct-file-invocation)
   - [Subcommands](#subcommands)
+  - [Fuse validation](#fuse-validation)
 - [Debug](#debug)
   - [`ModuleNotFoundError` when running directly](#modulenotfounderror-when-running-directly)
   - [`cffi` build fails during `uv sync`](#cffi-build-fails-during-uv-sync)
@@ -68,6 +69,39 @@ Useful for debugging a single utility in isolation.
 | `mctp_spdm_utils` | SPDM (certificates, measurements) over MCTP |
 | `mctp_vdm_utils` | Vendor Defined Messages over MCTP |
 | `mfghelper` | Manufacturing helper |
+
+### Fuse validation
+
+Use `etc/fuses_mcxn556_pqc_no_rotkh.json` as a sanitized reference for the fuse
+JSON format. The file keeps the measured MCXN556 fuse order, but addresses `11`
+through `22` contain zero ROTKH placeholders. Replace those words with the
+project/keyset ROTKH values from the matching provisioning package before using
+the file to validate a real device.
+
+To calculate the expected fuse measurement from a JSON file:
+
+```bash
+uv run python -m mctp_utils mfghelper measure_fuse \
+  --fuse_cfg etc/fuses_mcxn556_pqc_no_rotkh.json
+```
+
+To verify a device over USB/MCTP:
+
+```bash
+uv run python -m mctp_utils mfghelper \
+  --bus_num <usb_bus> \
+  --dev_num <usb_device> \
+  --tcp_port 5000 \
+  --context spdm_context_status.json \
+  verify_fuse \
+  --fuse_cfg <project_fuses.json>
+```
+
+Mechanism: `mfghelper` reads the top-level `fuses` array in order, applies the
+helper fuse mask, serializes each 32-bit value as little-endian bytes, and
+computes a SHA384 digest. `verify_fuse` reads SPDM measurement index `13` from
+the device and compares that device digest with the expected digest from the
+JSON; firmware patch `215` and newer use the masked calculation.
 
 ## Debug
 

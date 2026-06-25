@@ -1,0 +1,134 @@
+{
+    "fuses": [
+        {
+            "name": "[Reserved][LOCKS0][LOCKS1][LOCKS2]",
+            "address": "0",
+            "values": "0x00000200"
+        },
+        {
+            "name": "[LIFE_CYCLE][DCFG_CC_SOCU_NS][ROT_KEY_REVOKE][LIFE_CYCLE_DP]",
+            "address": "1",
+            "values": "0x0F06FF0F"
+        },
+        {
+            "name": "[DBG_KEY_REVOKE][IMAGE_KEY_REVOKE][SEC_CFG][Reserved]",
+            "address": "2",
+            "values": "0x00970000"
+        },
+        {
+            "name": "BOOT_CFG",
+            "address": "3",
+            "values": "0x4F0025E0"
+        },
+        {
+            "name": "SEC_BOOT_CFG",
+            "address": "6",
+            "values": "0x2AAA0303"
+        },
+        {
+            "name": "RotK_USAGE",
+            "address": "7",
+            "values": "0x00006082"
+        },
+        {
+            "name": "ROTKH[31:0] placeholder",
+            "address": "11",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[63:32] placeholder",
+            "address": "12",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[95:64] placeholder",
+            "address": "13",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[127:96] placeholder",
+            "address": "14",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[159:128] placeholder",
+            "address": "15",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[191:160] placeholder",
+            "address": "16",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[223:192] placeholder",
+            "address": "17",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[255:224] placeholder",
+            "address": "18",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[287:256] placeholder",
+            "address": "19",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[319:288] placeholder",
+            "address": "20",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[351:320] placeholder",
+            "address": "21",
+            "values": "0x00000000"
+        },
+        {
+            "name": "ROTKH[383:352] placeholder",
+            "address": "22",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX0_WD0",
+            "address": "23",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX0_WD1",
+            "address": "24",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX1_WD0",
+            "address": "25",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX1_WD1",
+            "address": "26",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX2_WD0",
+            "address": "27",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX2_WD1",
+            "address": "28",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX3_WD0",
+            "address": "29",
+            "values": "0x00000000"
+        },
+        {
+            "name": "NPX_CTX3_WD1",
+            "address": "30",
+            "values": "0x00000000"
+        }
+    ]
+}
