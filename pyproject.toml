@@ -1,6 +1,6 @@
 [project]
 name = "mctp-utils"
-version = "0.1.0"
+version = "1.0.0"
 description = "MCTP utilities for SPDM, VDM, NSM, PLDM, and PCIe Command communication"
 readme = "README.md"
 license = { text = "Apache-2.0" }
