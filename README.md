@@ -7,6 +7,7 @@
   - [Run via uv](#run-via-uv)
   - [Direct file invocation](#direct-file-invocation)
   - [Subcommands](#subcommands)
+  - [MCU firmware update](#mcu-firmware-update)
   - [Fuse validation](#fuse-validation)
 - [Debug](#debug)
   - [`ModuleNotFoundError` when running directly](#modulenotfounderror-when-running-directly)
@@ -69,6 +70,51 @@ Useful for debugging a single utility in isolation.
 | `mctp_spdm_utils` | SPDM (certificates, measurements) over MCTP |
 | `mctp_vdm_utils` | Vendor Defined Messages over MCTP |
 | `mfghelper` | Manufacturing helper |
+
+### MCU firmware update
+
+`mctp_pldm_utils fw_update` sends an MCU firmware package (`.fwpkg`) to the MCU
+over USB. The MCU stores the new image and keeps running the old one until the
+next power cycle.
+
+The examples use endpoint ID (EID) `8` for the host and `12` for the MCU.
+
+1. Assign the EID to the MCU and read it back. The first byte of the `get_eid`
+   response is the EID (`0x0C`):
+
+    ```bash
+    uv run python -m mctp_utils mctp_cmd_utils --binding usb -s 8 set_eid --eid 12
+    uv run python -m mctp_utils mctp_cmd_utils --binding usb -s 8 get_eid
+    ```
+
+2. Read the running version, shown as `ActiveComponentImageSetVersionString`:
+
+    ```bash
+    uv run python -m mctp_utils mctp_pldm_utils --binding usb -s 8 -d 12 get_fw_para
+    ```
+
+3. Send the package and wait for `PLDM firmware update successful`:
+
+    ```bash
+    uv run python -m mctp_utils mctp_pldm_utils --binding usb -s 8 -d 12 fw_update --file <mcu_firmware.fwpkg>
+    ```
+
+4. Power cycle the board so that the MCU boots the new image. The power cycle
+   command is platform specific and is not in the scope of `mctp-utils`.
+
+5. The MCU loses its EID at the power cycle. Repeat step 1, then read the
+   version again. `ActiveComponentImageSetVersionString` now shows the version
+   of the package:
+
+    ```bash
+    uv run python -m mctp_utils mctp_pldm_utils --binding usb -s 8 -d 12 get_fw_para
+    ```
+
+💡 **Note:** For more logging when debugging, add `-v` or `-vv` before the command name:
+
+```bash
+uv run python -m mctp_utils mctp_pldm_utils --binding usb -s 8 -d 12 -vv fw_update --file <mcu_firmware.fwpkg>
+```
 
 ### Fuse validation
 
